@@ -1,1 +1,9 @@
+if SHIELD_CORNE_PSP_LEFT || SHIELD_CORNE_PSP_RIGHT
+config ZMK_POINTING
+    default y
+endif
 
+if SHIELD_CORNE_PSP_RIGHT
+config ADC
+    default y
+endif
