@@ -1,1 +1,6 @@
+/* LEFT = central (moves the mouse, talks to your PC) */
+#include "corne_psp.dtsi"
 
+&js_listener {
+    status = "okay";
+};
