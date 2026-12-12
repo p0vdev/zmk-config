@@ -1,16 +1,12 @@
 /*
- * corne_psp.keymap — 42 keys, 4 layers
+ * corne_psp.keymap — Finnish (Suomi) host layout, 4 layers
  * Position order = matrix transform order:
  *   row0: 0-11   row1: 12-23   row2: 24-35   thumbs: 36 37 38 | 39 40 41
  *   39 = joystick slot (no switch) -> &none
  *
- * THUMBS
- *   36 (L inner)  hold = SYM            (symbols / numbers)
- *   37 (L middle) tap  = SPACE,  hold = NAV   <- hold this to make the stick scroll
- *   38 (L outer)  = LALT                (gaming)
- *   39            = joystick
- *   40 (R inner)  = SPACE               (second space, right thumb)
- *   41 (R outer)  = MOUSE mode on/off   (toggle)
+ * OS layout assumption: Finnish / SFS-5966.
+ *   &kp SQT  -> ä      &kp SEMI -> ö      &kp FSLH -> -
+ *   (å is 0x2F = &kp LBKT — deliberately not used anywhere)
  */
 #include <behaviors.dtsi>
 #include <dt-bindings/zmk/keys.h>
@@ -25,36 +21,59 @@
 #define MOUSE 3
 
 / {
+    /* Dead-key helpers: Finnish ` ^ ~ are dead keys, so send them + space
+     * to get the literal character a coder actually wants. */
+    macros {
+        tick: tick {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&kp LS(EQUAL)>, <&kp SPACE>;      /* dead grave  -> ` */
+        };
+        tilde: tilde {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&kp RA(RBKT)>, <&kp SPACE>;       /* dead tilde  -> ~ */
+        };
+        caret: caret {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&kp LS(RBKT)>, <&kp SPACE>;       /* dead circum -> ^ */
+        };
+    };
+
     keymap {
         compatible = "zmk,keymap";
 
-        /* ============================ 0 BASE (QWERTY, gaming-safe) ========= */
+        /* ========================= 0 BASE ================================= */
+        /* TAB Q W E R T  Y U I O P BSPC                                     */
+        /* CTRL A S D F G  H J K L Ö Ä                                       */
+        /* SHIFT Z X C V B  N M , . - SHIFT                                  */
         base_layer {
             display-name = "BASE";
             bindings = <
 &kp TAB    &kp Q   &kp W    &kp E    &kp R    &kp T      &kp Y    &kp U    &kp I     &kp O     &kp P     &kp BSPC
-&kp LCTRL  &kp A   &kp S    &kp D    &kp F    &kp G      &kp H    &kp J    &kp K     &kp L     &kp SEMI  &kp RET
+&kp LCTRL  &kp A   &kp S    &kp D    &kp F    &kp G      &kp H    &kp J    &kp K     &kp L     &kp SEMI  &kp SQT
 &kp LSFT   &kp Z   &kp X    &kp C    &kp V    &kp B      &kp N    &kp M    &kp COMMA &kp DOT   &kp FSLH  &kp RSFT
-                            &mo SYM  &lt NAV SPACE &kp LALT   &none    &kp SPACE  &tog MOUSE
+                            &mo SYM  &lt NAV SPACE &kp LALT   &none    &kp RET   &tog MOUSE
             >;
         };
 
-        /* ============================ 1 SYM (coding) ======================= */
-        /* types:  1 2 3 4 5 6 7 8 9 0 - =                                */
-        /*         [ ] { } ( ) " ' ; : _ +                                */
-        /*         \ | ` ~ ! @ # $ % ^ & *                                */
+        /* ========================= 1 SYM ================================== */
+        /*  1   2   3   4    5   6     7   8   9   0   +   ´                */
+        /*  @   $   {   }    (   )     [   ]   '   *   <   >                */
+        /*  \   |   ^   ~    `   _     ;   :   §   €   ¨   -                */
+        /* (with SHIFT on row 1: ! " # ¤ % & / ( ) = ? `)                    */
         sym_layer {
             display-name = "SYM";
             bindings = <
-&kp N1     &kp N2  &kp N3   &kp N4   &kp N5   &kp N6     &kp N7   &kp N8   &kp N9     &kp N0    &kp MINUS    &kp EQUAL
-&kp LBKT   &kp RBKT&kp LS(LBKT) &kp LS(RBKT) &kp LS(N9) &kp LS(N0) &kp LS(SQT)&kp SQT &kp SEMI &kp LS(SEMI)&kp LS(MINUS)&kp LS(EQUAL)
-&kp BSLH   &kp LS(BSLH) &kp GRAVE &kp LS(GRAVE) &kp LS(N1) &kp LS(N2) &kp LS(N3) &kp LS(N4) &kp LS(N5) &kp LS(N6) &kp LS(N7) &kp LS(N8)
+&kp N1     &kp N2     &kp N3  &kp N4     &kp N5  &kp N6   &kp N7     &kp N8     &kp N9     &kp N0  &kp MINUS    &kp EQUAL
+&kp RA(N2) &kp RA(N4) &kp RA(N7) &kp RA(N0) &kp LS(N8) &kp LS(N9) &kp RA(N8) &kp RA(N9) &kp NON_US_HASH &kp LS(NON_US_HASH) &kp NON_US_BACKSLASH &kp LS(NON_US_BACKSLASH)
+&kp RA(MINUS) &kp RA(NON_US_BACKSLASH) &caret &tilde &tick &kp LS(FSLH) &kp LS(COMMA) &kp LS(DOT) &kp GRAVE &kp RA(E) &kp RBKT &trans
                             &mo SYM  &trans   &trans       &none    &trans    &trans
             >;
         };
 
-        /* ============================ 2 NAV ================================ */
-        /*  BT + output + media + arrows + F1-F8 + PgUp/PgDn                  */
+        /* ========================= 2 NAV ================================== */
         nav_layer {
             display-name = "NAV";
             bindings = <
@@ -65,38 +84,28 @@
             >;
         };
 
-        /* ============================ 3 MOUSE (toggle) ===================== */
-        /* Only 5 keys change: everything else is transparent, so you keep
-         * typing normally while in mouse mode.
-         *   I = MB4 (back)    O = MB5 (forward)
-         *   J = LCLK          K = RCLK          L = MCLK
-         */
+        /* ========================= 3 MOUSE (toggle) ======================= */
+        /* Only 5 keys change; everything else still types.
+         *   I = MB4 (back)   O = MB5 (forward)
+         *   J = LCLK         K = RCLK         L = MCLK                     */
         mouse_layer {
             display-name = "MOUSE";
             bindings = <
-&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &mkp MB4  &mkp MB5  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans  &trans  &mkp LCLK &mkp RCLK  &mkp MCLK &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans    &trans    &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &mkp MB4   &mkp MB5   &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &mkp LCLK  &mkp RCLK  &mkp MCLK  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans     &trans     &trans  &trans
                         &tog MOUSE &trans &trans    &none  &trans  &trans
             >;
         };
     };
 };
 
-/* Joystick: pointer by default, scroll wheel while NAV is held */
+/* Joystick: pointer normally, scroll wheel while NAV is held */
 &js_listener {
     input-processors = <&zip_xy_scaler 1 1>;
 
     scroller {
-        layers = <2>;                       /* NAV held -> scroll */
+        layers = <2>;
         input-processors = <&zip_xy_to_scroll_mapper>, <&zip_scroll_scaler 1 6>;
     };
-
-    /* Optional: slower pointer while in MOUSE mode for precision clicking.
-     * Uncomment if you want it:
-    precision {
-        layers = <3>;
-        input-processors = <&zip_xy_scaler 1 2>;
-    };
-    */
 };
