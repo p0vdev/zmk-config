@@ -1,14 +1,11 @@
-# Board id for a SuperMini nRF52840 that is nice!nano-v2 compatible.
-# If the build says "Invalid BOARD", see the troubleshooting box in the guide:
-#   try  nice_nano@2.0.0//zmk   or   nice_nano_v2 (only with ZMK v0.3)
 ---
 include:
-  - board: nice_nano//zmk
-    shield: corne_psp_left
+  - board: "nice_nano@2.0.0//zmk"
+    shield: "corne_psp_left"
     artifact-name: corne_psp_left
-  - board: nice_nano//zmk
-    shield: corne_psp_right
+  - board: "nice_nano@2.0.0//zmk"
+    shield: "corne_psp_right"
     artifact-name: corne_psp_right
-  - board: nice_nano//zmk
-    shield: settings_reset
+  - board: "nice_nano@2.0.0//zmk"
+    shield: "settings_reset"
     artifact-name: settings_reset
