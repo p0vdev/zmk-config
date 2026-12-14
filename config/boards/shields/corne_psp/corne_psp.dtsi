@@ -37,13 +37,13 @@ RC(2,0) RC(2,1) RC(2,2) RC(2,3) RC(2,4) RC(2,5)  RC(2,6) RC(2,7) RC(2,8) RC(2,9)
             ;
 
         /* COLUMNS: driven outputs */
-        col-gpios
-            = <&pro_micro 2  GPIO_ACTIVE_HIGH>   /* COL0 D2  P0.17 */
-            , <&pro_micro 3  GPIO_ACTIVE_HIGH>   /* COL1 D3  P0.20 */
-            , <&pro_micro 8  GPIO_ACTIVE_HIGH>   /* COL2 D8  P1.04 */
-            , <&pro_micro 14 GPIO_ACTIVE_HIGH>   /* COL3 D14 P1.11 */
-            , <&pro_micro 15 GPIO_ACTIVE_HIGH>   /* COL4 D15 P1.13 */
-            , <&pro_micro 18 GPIO_ACTIVE_HIGH>   /* COL5 D18 P1.15 */
+               col-gpios
+            = <&pro_micro 18 GPIO_ACTIVE_HIGH>   /* COL0  P1.15  (physical leftmost) */
+            , <&pro_micro 15 GPIO_ACTIVE_HIGH>   /* COL1  P1.13 */
+            , <&pro_micro 14 GPIO_ACTIVE_HIGH>   /* COL2  P1.11 */
+            , <&pro_micro 8  GPIO_ACTIVE_HIGH>   /* COL3  P1.04 */
+            , <&pro_micro 3  GPIO_ACTIVE_HIGH>   /* COL4  P0.20 */
+            , <&pro_micro 2  GPIO_ACTIVE_HIGH>   /* COL5  P0.17  (physical rightmost) */
             ;
     };
 
