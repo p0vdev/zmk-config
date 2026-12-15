@@ -1,4 +1,4 @@
-/* LEFT = central (moves the mouse, talks to your PC) */
+/* LEFT = central (USB/BLE to host, runs keymap + OLED status screen) */
 #include "corne_psp.dtsi"
 
 &js_listener {

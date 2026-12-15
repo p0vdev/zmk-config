@@ -1,12 +1,31 @@
 /*
- * corne_psp.keymap — Finnish (Suomi) host layout, 4 layers
- * Position order = matrix transform order:
- *   row0: 0-11   row1: 12-23   row2: 24-35   thumbs: 36 37 38 | 39 40 41
- *   39 = joystick slot (no switch) -> &none
+ * corne_psp.keymap - corne_psp v2, Finnish / SFS-5966 host layout
  *
- * OS layout assumption: Finnish / SFS-5966.
- *   &kp SQT  -> ä      &kp SEMI -> ö      &kp FSLH -> -
- *   (å is 0x2F = &kp LBKT — deliberately not used anywhere)
+ * Position order follows corne_psp_transform (49 bindings per layer):
+ *   row0: left c0..c6 (7) | right c6..c0 (7)
+ *   row1: left c0..c6 (7) | right c6..c0 (7)
+ *   row2: left c0..c6 (7) | right c6..c0 (7)
+ *   row3: left c0,c1,c5,c6 (4) | right c6,c5,c1 (3)
+ *
+ * Left  row3: c0 = Ctrl, c1 = Alt layer, c5 = Win, c6 = Space
+ * Right row3: c6 = Enter, c5 = Nav layer, c1 = Backspace
+ *             (right c0 is the PSP joystick, not a switch)
+ *
+ * Layers:
+ *   0 BASE      normal typing; joystick = pointer
+ *   1 ALT       hold left Alt (r3 c1): Alt symbols; left Shift enters ALT+
+ *   2 ALT+      hold left Alt then Shift: Alt+Shift symbols
+ *   3 NAV       hold right Nav (r3 c5): nav/media/Bluetooth; joystick = scroll
+ *
+ * Finnish layout notes:
+ *   SEMI = o-umlaut, SQT = a-umlaut, LBKT = a-ring, FSLH = hyphen,
+ *   NON_US_BACKSLASH = < > key (ISO key left of Z).
+ *
+ * Alt / Alt+Shift symbol map:
+ *   Esc 1 / !      Q 2 / "        W 3 / GBP        E 4 / #
+ *   R   5 / %      T 6 / &        Y 7 / /          G ( / [
+ *   H   ) / ]      Z < / >        X \              C GBP
+ *   V   $          B {            N }
  */
 #include <behaviors.dtsi>
 #include <dt-bindings/zmk/keys.h>
@@ -15,86 +34,65 @@
 #include <dt-bindings/zmk/pointing.h>
 #include <input/processors.dtsi>
 
-#define BASE  0
-#define SYM   1
-#define NAV   2
-#define MOUSE 3
+#define BASE      0
+#define ALT       1
+#define ALT_SHIFT 2
+#define NAV       3
 
 / {
-    /* Dead-key helpers: Finnish ` ^ ~ are dead keys, so send them + space
-     * to get the literal character a coder actually wants. */
-    macros {
-        tick: tick {
-            compatible = "zmk,behavior-macro";
-            #binding-cells = <0>;
-            bindings = <&kp LS(EQUAL)>, <&kp SPACE>;      /* dead grave  -> ` */
-        };
-        tilde: tilde {
-            compatible = "zmk,behavior-macro";
-            #binding-cells = <0>;
-            bindings = <&kp RA(RBKT)>, <&kp SPACE>;       /* dead tilde  -> ~ */
-        };
-        caret: caret {
-            compatible = "zmk,behavior-macro";
-            #binding-cells = <0>;
-            bindings = <&kp LS(RBKT)>, <&kp SPACE>;       /* dead circum -> ^ */
-        };
-    };
-
     keymap {
         compatible = "zmk,keymap";
 
-        /* ========================= 0 BASE ================================= */
-        /* TAB Q W E R T  Y U I O P BSPC                                     */
-        /* CTRL A S D F G  H J K L Ö Ä                                       */
-        /* SHIFT Z X C V B  N M , . - SHIFT                                  */
+        /* ============================ 0 BASE ============================ */
+        /* LEFT (c0..c6): Esc Q W E R T Y | Tab A S D F G H | Shift Z X C V B N */
+        /* RIGHT (c6..c0): U I O P LBKT DEL HOME | J K L SEMI SQT END PG_UP   */
+        /*                 M , . - < RShift PG_DN | ENT NAV BSPC               */
         base_layer {
             display-name = "BASE";
             bindings = <
-&kp TAB    &kp Q   &kp W    &kp E    &kp R    &kp T      &kp Y    &kp U    &kp I     &kp O     &kp P     &kp BSPC
-&kp LCTRL  &kp A   &kp S    &kp D    &kp F    &kp G      &kp H    &kp J    &kp K     &kp L     &kp SEMI  &kp SQT
-&kp LSFT   &kp Z   &kp X    &kp C    &kp V    &kp B      &kp N    &kp M    &kp COMMA &kp DOT   &kp FSLH  &kp RSFT
-                            &mo SYM  &lt NAV SPACE &kp LALT   &none    &kp RET   &tog MOUSE
+&kp ESC    &kp Q      &kp W    &kp E    &kp R    &kp T    &kp Y    &kp U      &kp I    &kp O    &kp P      &kp LBKT           &kp DEL   &kp HOME
+&kp TAB    &kp A      &kp S    &kp D    &kp F    &kp G    &kp H    &kp J      &kp K    &kp L    &kp SEMI   &kp SQT            &kp END   &kp PG_UP
+&kp LSHFT  &kp Z      &kp X    &kp C    &kp V    &kp B    &kp N    &kp M      &kp COMMA &kp DOT &kp FSLH   &kp NON_US_BACKSLASH &kp RSHFT &kp PG_DN
+                                     &kp LCTRL  &mo ALT  &kp LWIN &kp SPACE  &kp ENT  &mo NAV  &kp BSPC
             >;
         };
 
-        /* ========================= 1 SYM ================================== */
-        /*  1   2   3   4    5   6     7   8   9   0   +   ´                */
-        /*  @   $   {   }    (   )     [   ]   '   *   <   >                */
-        /*  \   |   ^   ~    `   _     ;   :   §   €   ¨   -                */
-        /* (with SHIFT on row 1: ! " # ¤ % & / ( ) = ? `)                    */
-        sym_layer {
-            display-name = "SYM";
+        /* ============================ 1 ALT ============================= */
+        /* Hold left Alt (r3 c1). Left Shift (r2 c0) enters ALT+ (layer 2).  */
+        /* Right half stays transparent so typing/nav keys keep working.     */
+        alt_layer {
+            display-name = "ALT";
             bindings = <
-&kp N1     &kp N2     &kp N3  &kp N4     &kp N5  &kp N6   &kp N7     &kp N8     &kp N9     &kp N0  &kp MINUS    &kp EQUAL
-&kp RA(N2) &kp RA(N4) &kp RA(N7) &kp RA(N0) &kp LS(N8) &kp LS(N9) &kp RA(N8) &kp RA(N9) &kp NON_US_HASH &kp LS(NON_US_HASH) &kp NON_US_BACKSLASH &kp LS(NON_US_BACKSLASH)
-&kp RA(MINUS) &kp RA(NON_US_BACKSLASH) &caret &tilde &tick &kp LS(FSLH) &kp LS(COMMA) &kp LS(DOT) &kp GRAVE &kp RA(E) &kp RBKT &trans
-                            &mo SYM  &trans   &trans       &none    &trans    &trans
+&kp N1     &kp N2     &kp N3   &kp N4   &kp N5   &kp N6   &kp N7   &trans   &trans   &trans   &trans   &trans           &trans    &trans
+&trans     &trans     &trans   &trans   &trans   &kp LS(N8) &kp LS(N9) &trans &trans   &trans   &trans   &trans           &trans    &trans
+&mo ALT_SHIFT &kp NON_US_BACKSLASH &kp RA(EQUAL) &kp RA(N3) &kp RA(N4) &kp RA(N7) &kp RA(N0) &trans &trans &trans &trans &trans &trans &trans
+                                     &trans     &mo ALT  &trans   &trans   &trans   &trans   &trans
             >;
         };
 
-        /* ========================= 2 NAV ================================== */
+        /* ============================ 2 ALT+ ============================ */
+        /* Hold left Alt, then hold left Shift. Unlisted keys fall through  */
+        /* to ALT (X \, C GBP, V $, B {, N }).                               */
+        alt_shift_layer {
+            display-name = "ALT+";
+            bindings = <
+&kp LS(N1) &kp LS(N2) &kp RA(N3) &kp LS(N3) &kp LS(N5) &kp LS(N6) &kp LS(N7) &trans &trans &trans &trans &trans      &trans    &trans
+&trans     &trans     &trans    &trans    &trans    &kp RA(N8) &kp RA(N9) &trans &trans &trans &trans &trans      &trans    &trans
+&mo ALT_SHIFT &kp LS(NON_US_BACKSLASH) &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
+                                     &trans        &mo ALT     &trans   &trans      &trans   &trans   &trans
+            >;
+        };
+
+        /* ============================ 3 NAV ============================= */
+        /* Hold right Nav (r3 c5). Right half: BT/out, arrows/edit, media,  */
+        /* bootloader. Left half stays transparent. Joystick scrolls.        */
         nav_layer {
             display-name = "NAV";
             bindings = <
-&bt BT_CLR     &bt BT_SEL 0 &bt BT_SEL 1 &bt BT_SEL 2 &bt BT_SEL 3 &bt BT_SEL 4   &kp C_MUTE   &kp C_VOL_DN &kp C_VOL_UP &kp C_PREV &kp C_PP   &kp C_NEXT
-&bt BT_CLR_ALL &out OUT_TOG &out OUT_BLE &out OUT_USB  &kp INS      &kp DEL        &kp LEFT     &kp DOWN     &kp UP       &kp RIGHT  &kp HOME   &kp END
-&sys_reset     &bootloader  &kp F1       &kp F2       &kp F3       &kp F4         &kp F5       &kp F6       &kp F7       &kp F8     &kp PG_DN  &kp PG_UP
-                                                      &trans       &trans   &trans        &none  &trans     &trans
-            >;
-        };
-
-        /* ========================= 3 MOUSE (toggle) ======================= */
-        /* Only 5 keys change; everything else still types.
-         *   I = MB4 (back)   O = MB5 (forward)
-         *   J = LCLK         K = RCLK         L = MCLK                     */
-        mouse_layer {
-            display-name = "MOUSE";
-            bindings = <
-&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &mkp MB4   &mkp MB5   &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans  &trans  &mkp LCLK  &mkp RCLK  &mkp MCLK  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans  &trans     &trans     &trans  &trans
-                        &tog MOUSE &trans &trans    &none  &trans  &trans
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &bt BT_CLR    &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3  &bt BT_SEL 4  &out OUT_TOG
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &kp LEFT      &kp DOWN      &kp UP        &kp RIGHT     &kp HOME      &kp END       &kp DEL
+&trans  &trans  &trans  &trans  &trans  &trans  &trans  &kp C_PREV    &kp C_PP      &kp C_NEXT    &kp C_MUTE    &kp C_VOL_DN  &kp C_VOL_UP  &bootloader
+                                        &trans  &trans  &trans  &trans  &trans        &mo NAV       &trans
             >;
         };
     };
@@ -105,7 +103,7 @@
     input-processors = <&zip_xy_scaler 1 1>;
 
     scroller {
-        layers = <2>;
+        layers = <3>;
         input-processors = <&zip_xy_to_scroll_mapper>, <&zip_scroll_scaler 1 6>;
     };
 };
