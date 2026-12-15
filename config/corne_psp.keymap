@@ -46,14 +46,14 @@
         /* ============================ 0 BASE ============================ */
         /* LEFT (c0..c6): Esc Q W E R T Y | Tab A S D F G H | Shift Z X C V B N */
         /* RIGHT (c6..c0): U I O P LBKT DEL HOME | J K L SEMI SQT END PG_UP   */
-        /*                 M , . - < RShift PG_DN | ENT NAV BSPC               */
+        /*                 M , . - < RShift PG_DN | RET NAV BSPC               */
         base_layer {
             display-name = "BASE";
             bindings = <
 &kp ESC    &kp Q      &kp W    &kp E    &kp R    &kp T    &kp Y    &kp U      &kp I    &kp O    &kp P      &kp LBKT           &kp DEL   &kp HOME
 &kp TAB    &kp A      &kp S    &kp D    &kp F    &kp G    &kp H    &kp J      &kp K    &kp L    &kp SEMI   &kp SQT            &kp END   &kp PG_UP
 &kp LSHFT  &kp Z      &kp X    &kp C    &kp V    &kp B    &kp N    &kp M      &kp COMMA &kp DOT &kp FSLH   &kp NON_US_BACKSLASH &kp RSHFT &kp PG_DN
-                                     &kp LCTRL  &mo ALT  &kp LWIN &kp SPACE  &kp ENT  &mo NAV  &kp BSPC
+                                     &kp LCTRL  &mo ALT  &kp LWIN &kp SPACE  &kp RET  &mo NAV  &kp BSPC
             >;
         };
 
