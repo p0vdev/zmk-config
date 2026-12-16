@@ -5,27 +5,31 @@
  *   row0: left c0..c6 (7) | right c6..c0 (7)
  *   row1: left c0..c6 (7) | right c6..c0 (7)
  *   row2: left c0..c6 (7) | right c6..c0 (7)
- *   row3: left c0,c1,c5,c6 (4) | right c6,c5,c1 (3)
+ *   row3: left c0,c1,c5,c6 (4) | right c5,c1,c0 (3)
  *
  * Left  row3: c0 = Ctrl, c1 = Alt layer, c5 = Win, c6 = Space
- * Right row3: c6 = Enter, c5 = Nav layer, c1 = Backspace
- *             (right c0 is the PSP joystick, not a switch)
+ * Right row3: c5 = Nav layer, c1 = Backspace, c0 = Enter
+ *             (right c6 is the PSP joystick, not a switch)
  *
  * Layers:
  *   0 BASE      normal typing; joystick = pointer
- *   1 ALT       hold left Alt (r3 c1): Alt symbols; left Shift enters ALT+
- *   2 ALT+      hold left Alt then Shift: Alt+Shift symbols
+ *   1 ALT       hold left Alt (r3 c1): numbers 1-0 across both top rows,
+ *               symbols, ; : _ on the , . - keys; joystick = pointer
+ *   2 ALT+      hold left Alt then Shift: shifted/AltGr symbols
  *   3 NAV       hold right Nav (r3 c5): nav/media/Bluetooth; joystick = scroll
+ *   4 FN        hold left Alt + right Nav (either order): F1-F12 on the
+ *               number slots (F1-F7 left row0, F8-F12 right row0)
  *
  * Finnish layout notes:
  *   SEMI = o-umlaut, SQT = a-umlaut, LBKT = a-ring, FSLH = hyphen,
  *   NON_US_BACKSLASH = < > key (ISO key left of Z).
  *
  * Alt / Alt+Shift symbol map:
- *   Esc 1 / !      Q 2 / "        W 3 / GBP        E 4 / #
- *   R   5 / %      T 6 / &        Y 7 / /          G ( / [
- *   H   ) / ]      Z < / >        X \              C GBP
- *   V   $          B {            N }
+ *   left  row0: Esc 1/!  Q 2/"  W 3/GBP  E 4/#  R 5/%  T 6/&  Y 7//
+ *   right row0: U 8/(  I 9/)  O 0/=
+ *   left  row1: G ( / [  H ) / ]
+ *   left  row2: Z < / >  X \  C GBP  V $  B {  N }
+ *   right row2: , ;  . :  - _   (ALT+ and ALT both give ; : _)
  */
 #include <behaviors.dtsi>
 #include <dt-bindings/zmk/keys.h>
@@ -38,6 +42,7 @@
 #define ALT       1
 #define ALT_SHIFT 2
 #define NAV       3
+#define FKEYS     4
 
 / {
     keymap {
@@ -46,27 +51,28 @@
         /* ============================ 0 BASE ============================ */
         /* LEFT (c0..c6): Esc Q W E R T Y | Tab A S D F G H | Shift Z X C V B N */
         /* RIGHT (c6..c0): U I O P LBKT DEL HOME | J K L SEMI SQT END PG_UP   */
-        /*                 M , . - < RShift PG_DN | RET NAV BSPC               */
+        /*                 M , . - < RShift PG_DN | NAV BSPC RET               */
         base_layer {
             display-name = "BASE";
             bindings = <
 &kp ESC    &kp Q      &kp W    &kp E    &kp R    &kp T    &kp Y    &kp U      &kp I    &kp O    &kp P      &kp LBKT           &kp DEL   &kp HOME
 &kp TAB    &kp A      &kp S    &kp D    &kp F    &kp G    &kp H    &kp J      &kp K    &kp L    &kp SEMI   &kp SQT            &kp END   &kp PG_UP
 &kp LSHFT  &kp Z      &kp X    &kp C    &kp V    &kp B    &kp N    &kp M      &kp COMMA &kp DOT &kp FSLH   &kp NON_US_BACKSLASH &kp RSHFT &kp PG_DN
-                                     &kp LCTRL  &mo ALT  &kp LWIN &kp SPACE  &kp RET  &mo NAV  &kp BSPC
+                                     &kp LCTRL  &mo ALT  &kp LWIN &kp SPACE  &mo NAV  &kp BSPC  &kp RET
             >;
         };
 
         /* ============================ 1 ALT ============================= */
         /* Hold left Alt (r3 c1). Left Shift (r2 c0) enters ALT+ (layer 2).  */
-        /* Right half stays transparent so typing/nav keys keep working.     */
+        /* Numbers 1-0 span both top rows; right , . - become ; : _.          */
+        /* Right Nav (r3 c5) enters FN (layer 4) while Alt is held.           */
         alt_layer {
             display-name = "ALT";
             bindings = <
-&kp N1     &kp N2     &kp N3   &kp N4   &kp N5   &kp N6   &kp N7   &trans   &trans   &trans   &trans   &trans           &trans    &trans
+&kp N1     &kp N2     &kp N3   &kp N4   &kp N5   &kp N6   &kp N7   &kp N8     &kp N9     &kp N0     &trans   &trans           &trans    &trans
 &trans     &trans     &trans   &trans   &trans   &kp LS(N8) &kp LS(N9) &trans &trans   &trans   &trans   &trans           &trans    &trans
-&mo ALT_SHIFT &kp NON_US_BACKSLASH &kp RA(EQUAL) &kp RA(N3) &kp RA(N4) &kp RA(N7) &kp RA(N0) &trans &trans &trans &trans &trans &trans &trans
-                                     &trans     &mo ALT  &trans   &trans   &trans   &trans   &trans
+&mo ALT_SHIFT &kp NON_US_BACKSLASH &kp RA(EQUAL) &kp RA(N3) &kp RA(N4) &kp RA(N7) &kp RA(N0) &trans &kp LS(COMMA) &kp LS(DOT) &kp LS(FSLH) &trans &trans &trans
+                                     &trans     &mo ALT  &trans   &trans   &mo FKEYS &trans   &trans
             >;
         };
 
@@ -76,9 +82,9 @@
         alt_shift_layer {
             display-name = "ALT+";
             bindings = <
-&kp LS(N1) &kp LS(N2) &kp RA(N3) &kp LS(N3) &kp LS(N5) &kp LS(N6) &kp LS(N7) &trans &trans &trans &trans &trans      &trans    &trans
+&kp LS(N1) &kp LS(N2) &kp RA(N3) &kp LS(N3) &kp LS(N5) &kp LS(N6) &kp LS(N7) &kp LS(N8) &kp LS(N9) &kp LS(N0) &trans &trans &trans &trans
 &trans     &trans     &trans    &trans    &trans    &kp RA(N8) &kp RA(N9) &trans &trans &trans &trans &trans      &trans    &trans
-&mo ALT_SHIFT &kp LS(NON_US_BACKSLASH) &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
+&mo ALT_SHIFT &kp LS(NON_US_BACKSLASH) &trans &trans &trans &trans &trans &trans &kp LS(COMMA) &kp LS(DOT) &kp LS(FSLH) &trans &trans &trans
                                      &trans        &mo ALT     &trans   &trans      &trans   &trans   &trans
             >;
         };
@@ -86,13 +92,28 @@
         /* ============================ 3 NAV ============================= */
         /* Hold right Nav (r3 c5). Right half: BT/out, arrows/edit, media,  */
         /* bootloader. Left half stays transparent. Joystick scrolls.        */
+        /* Left Alt (r3 c1) enters FN (layer 4) while Nav is held.           */
         nav_layer {
             display-name = "NAV";
             bindings = <
 &trans  &trans  &trans  &trans  &trans  &trans  &trans  &bt BT_CLR    &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3  &bt BT_SEL 4  &out OUT_TOG
 &trans  &trans  &trans  &trans  &trans  &trans  &trans  &kp LEFT      &kp DOWN      &kp UP        &kp RIGHT     &kp HOME      &kp END       &kp DEL
 &trans  &trans  &trans  &trans  &trans  &trans  &trans  &kp C_PREV    &kp C_PP      &kp C_NEXT    &kp C_MUTE    &kp C_VOL_DN  &kp C_VOL_UP  &bootloader
-                                        &trans  &trans  &trans  &trans  &trans        &mo NAV       &trans
+                                        &trans  &mo FKEYS &trans  &trans  &mo NAV       &trans  &trans
+            >;
+        };
+
+        /* ============================ 4 FN ============================== */
+        /* Hold left Alt + right Nav (either order). Number slots become    */
+        /* F1-F12: left row0 = F1..F7, right row0 = F8..F12. Other keys fall */
+        /* through to the active layer below.                                */
+        fn_layer {
+            display-name = "FN";
+            bindings = <
+&kp F1     &kp F2     &kp F3     &kp F4     &kp F5     &kp F6     &kp F7     &kp F8     &kp F9     &kp F10    &kp F11    &kp F12    &trans    &trans
+&trans     &trans     &trans     &trans     &trans     &trans     &trans     &trans     &trans     &trans     &trans     &trans     &trans    &trans
+&trans     &trans     &trans     &trans     &trans     &trans     &trans     &trans     &trans     &trans     &trans     &trans     &trans    &trans
+                                     &trans     &trans     &trans     &trans     &trans     &trans     &trans
             >;
         };
     };
