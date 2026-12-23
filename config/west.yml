@@ -8,13 +8,13 @@ manifest:
   projects:
     - name: zmk
       remote: zmkfirmware
-      revision: main
+      revision: 603bc3c75759ae59ead26d7e772f91157833a2e8   # ZMK main, 2026-12-06
       import: app/west.yml
 
     # Analog joystick (PSP stick) support - NOT part of ZMK itself
     - name: zmk-analog-input-driver
       remote: badjeff
-      revision: main
+      revision: c145ba92368ba4db7deefbca45c3cb8876a8961f   # 2026-12-16
 
   self:
     path: config
