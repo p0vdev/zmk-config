@@ -20,7 +20,11 @@
 / {
     anin0: anin0 {
         compatible = "zmk,analog-input";
-        sampling-hz = <50>;
+        /* 30 Hz, not the 50 Hz the driver examples use: this node polls two SAADC
+         * channels forever on the wireless peripheral and the stick spans 3.3V/VCC.
+         * Each report carries a delta, so the pointer travels the same distance per
+         * stick deflection - just in 33 ms steps instead of 20 ms. */
+        sampling-hz = <30>;
 
         x-ch {
             io-channels = <&adc 0>;      /* AIN0 = P0.02 = D19 */
