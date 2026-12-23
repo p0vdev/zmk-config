@@ -1,0 +1,39 @@
+name: Static lint (no toolchain)
+
+# Runs tools/lint_zmk_config.py on every push/PR: matrix-transform vs keymap
+# binding counts, behavior/keycode symbol checks against the *pinned* ZMK tree,
+# layer-graph reachability and the shield wiring cross-checks.  It needs no
+# west/zephyr build - only the two ZMK source subtrees the linter reads.
+on: [push, pull_request, workflow_dispatch]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check out the ZMK revision pinned in config/west.yml (sparse)
+        run: |
+          set -euo pipefail
+          REV=$(python3 - <<'PY'
+          import re, sys
+          txt = open("config/west.yml").read()
+          m = re.search(r"-\s*name:\s*zmk\s*\n\s*remote:.*\n\s*revision:\s*([0-9a-f]{40})", txt)
+          if not m:
+              sys.exit("could not read the zmk revision from config/west.yml")
+          print(m.group(1))
+          PY
+          )
+          echo "pinned zmk revision: $REV"
+          git init -q zmk
+          git -C zmk remote add origin https://github.com/zmkfirmware/zmk
+          git -C zmk sparse-checkout init --cone
+          # app/src + app/module carry the Kconfig files that define the ZMK_*
+          # symbols the linter cross-checks the .conf files against (~4 MB).
+          git -C zmk sparse-checkout set app/dts app/include app/src app/module
+          git -C zmk fetch -q --depth 1 origin "$REV"
+          git -C zmk checkout -q FETCH_HEAD
+
+      - name: Lint the keymap / shield
+        # exit status 1 = at least one FAIL finding; warnings never fail the job
+        run: python3 tools/lint_zmk_config.py . zmk
