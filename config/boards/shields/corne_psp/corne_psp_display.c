@@ -18,6 +18,9 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 #include <stdio.h>
 #include <string.h>
 
+/* Layer indices are shared with config/corne_psp.keymap (one header, no second literal). */
+#include "../../../corne_psp_layers.h"
+
 #include <zmk/battery.h>
 #include <zmk/display.h>
 #include <zmk/event_manager.h>
@@ -43,7 +46,6 @@ LOG_MODULE_DECLARE(zmk, CONFIG_ZMK_LOG_LEVEL);
 #define CORNE_PSP_CANVAS_H 64
 #define CORNE_PSP_SPINNER_SIZE 16
 #define CORNE_PSP_SPINNER_FRAMES 8
-#define CORNE_PSP_NAV_LAYER 3
 #define CORNE_PSP_SPINNER_X 110
 #define CORNE_PSP_SPINNER_Y 1
 #define CORNE_PSP_SPINNER_PERIOD_MS 130
@@ -224,7 +226,8 @@ static void draw_main(struct zmk_widget_corne_psp_status *widget) {
     }
 
     /* Battery percentage text */
-    snprintf(text, sizeof(text), "%u%%", (unsigned int)level);
+    /* '+' while USB power is present: on a nice_nano this usually means charging */
+    snprintf(text, sizeof(text), "%u%%%s", (unsigned int)level, state->usb_present ? "+" : "");
     canvas_draw_text(canvas, fg, &lv_font_montserrat_14, LV_TEXT_ALIGN_LEFT, 30, 1, 40, 16,
                      text);
 
@@ -271,7 +274,10 @@ static void draw_main(struct zmk_widget_corne_psp_status *widget) {
     }
     canvas_draw_text(canvas, fg, &lv_font_montserrat_16, LV_TEXT_ALIGN_LEFT, 2, 23, 66, 20,
                      layer);
-    const char *mode = (state->layer_index == CORNE_PSP_NAV_LAYER) ? "SCROLL" : "POINTER";
+    const char *mode = (zmk_keymap_layer_active(CORNE_PSP_LAYER_NAV) ||
+                        zmk_keymap_layer_active(CORNE_PSP_LAYER_ALT))
+                           ? "SCROLL"
+                           : "POINTER";
     canvas_draw_text(canvas, fg, &lv_font_montserrat_10, LV_TEXT_ALIGN_RIGHT, 68, 29, 57, 12,
                      mode);
 #else
@@ -431,6 +437,8 @@ int zmk_widget_corne_psp_status_init(struct zmk_widget_corne_psp_status *widget,
     memset(widget, 0, sizeof(*widget));
 
     widget->obj = lv_obj_create(parent);
+    lv_obj_remove_style_all(widget->obj); /* full-bleed canvas host: no theme frame/padding */
+    lv_obj_remove_flag(widget->obj, LV_OBJ_FLAG_SCROLLABLE); /* never scroll the status screen */
     lv_obj_set_size(widget->obj, CORNE_PSP_CANVAS_W, CORNE_PSP_CANVAS_H);
     lv_obj_align(widget->obj, LV_ALIGN_TOP_LEFT, 0, 0);
 
